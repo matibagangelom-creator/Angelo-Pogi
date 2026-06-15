@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Jar of Hearts</title>
+    <style>
+        :root {
+            --bg-color: #ffeef2;
+            --jar-color: rgba(220, 245, 255, 0.6);
+            --jar-lid: #b0bec5;
+            --text-color: #4a4a4a;
+            --accent-pink: #ff6b8b;
+            --heart-color: #ff4757;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--accent-pink);
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        p.instructions {
+            color: var(--text-color);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        /* --- THE JAR --- */
+        .jar-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            user-select: none;
+            margin-bottom: 40px;
+        }
+
+        .jar-container:active {
+            transform: scale(0.95);
+        }
+
+        .jar {
+            width: 150px;
+            height: 220px;
+            background: var(--jar-color);
+            border: 4px solid #fff;
+            border-radius: 20px 20px 60px 60px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05), inset -10px -10px 20px rgba(255,255,255,0.4);
+        }
+
+        /* Jar Lid */
+        .jar::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90px;
+            height: 15px;
+            background: var(--jar-lid);
+            border-radius: 5px 5px 0 0;
+            border: 2px solid #fff;
+        }
+
+        /* Jar Neck */
+        .jar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 12px;
+            background: rgba(255,255,255,0.5);
+            border-bottom: 2px solid rgba(0,0,0,0.05);
+        }
+
+        /* Little decorative heart inside the jar */
+        .jar-heart {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: var(--accent-pink);
+            opacity: 0.7;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* --- THE NOTE BOX --- */
+        .note-container {
+            min-height: 80px;
+            max-width: 400px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .note {
+            background: #ffffff;
+            padding: 20px 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(255, 107, 139, 0.15);
+            color: var(--text-color);
+            font-size: 1.2rem;
+            font-weight: 500;
+            line-height: 1.5;
+            display: none; /* Hidden by default */
+            border-left: 5px solid var(--accent-pink);
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+        /* Animation class added via JS */
+        .fade-in {
+            display: block;
+            animation: slideUpIn 0.5s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideUpIn {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* --- FLOATING HEARTS --- */
+        .floating-heart {
+            position: absolute;
+            color: var(--heart-color);
+            font-size: 1.5rem;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp 1.5s forwards ease-out;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(1) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-200px) scale(0.5) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Reasons Why Angelo Love You</h1>
+    <p class="instructions">Click the jar to pull out a note ✨</p>
+
+    <div class="jar-container" id="jarContainer" onclick="drawNote(event)">
+        <div class="jar">
+            <div class="jar-heart">❤️</div>
+        </div>
+    </div>
+
+    <div class="note-container">
+        <div class="note" id="noteDisplay"></div>
+    </div>
+
+    <script>
+        // Add your personalized reasons here! You can add as many as you want.
+        const reasons = [
+            "I love the way your eyes crinkle when you laugh deeply.",
+            "You are my safest harbor and my biggest adventure all at once.",
+            "The way you fiercely care for the people you love inspires me every day.",
+            "I love how even the most boring chores become fun when we do them together.",
+            "You still give me butterflies every single time you walk into the room.",
+            "I love the way you remember the tiny details about things I've said weeks ago.",
+            "You make me want to be the absolute best version of myself.",
+            "I love your laugh—it is genuinely my favorite sound in the whole world.",
+            "Thank you for being my best friend, my confidant, and my partner in everything."
+	    "You are the Greatest Gift that God has sent me."
+	    "I love how you make me smile."
+	    "I love how you make my life bearable by just showing me your beautiful smile."
+        ];
+
+        let lastIndex = -1;
+
+        function drawNote(event) {
+            const noteDisplay = document.getElementById('noteDisplay');
+            
+            // 1. Handle picking a random note (ensuring it doesn't repeat the exact same one twice in a row)
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * reasons.length);
+            } while (randomIndex === lastIndex && reasons.length > 1);
+            
+            lastIndex = randomIndex;
+
+            // 2. Reset and trigger the note animation
+            noteDisplay.classList.remove('fade-in');
+            void noteDisplay.offsetWidth; // Trick to restart CSS animation
+            noteDisplay.innerText = reasons[randomIndex];
+            noteDisplay.classList.add('fade-in');
+
+            // 3. Create bursting floating hearts based on click location
+            createHearts(event);
+        }
+
+        function createHearts(event) {
+            const jarContainer = document.getElementById('jarContainer');
+            const rect = jarContainer.getBoundingClientRect();
+            
+            // Create 5 burst hearts on every click
+            for (let i = 0; i < 5; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('floating-heart');
+                heart.innerText = '❤️';
+                
+                // Randomize horizontal placement near the top opening of the jar
+                const randomX = Math.random() * 80 - 40; // Spreads them left and right
+                const randomRot = Math.random() * 90 - 45; // Random rotation angle
+                
+                heart.style.left = `calc(50% + ${randomX}px)`;
+                heart.style.top = '20px'; // Starts near the neck/lid of the jar
+                heart.style.setProperty('--rot', `${randomRot}deg`);
+
+                jarContainer.appendChild(heart);
+
+                // Remove heart from DOM once animation finishes to prevent lag
+                setTimeout(() => {
+                    heart.remove();
+                }, 1500);
+            }
+        }
+    </script>
+</body>
+</html>
